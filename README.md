@@ -27,7 +27,7 @@ The lockfile is committed; builds use `uv sync --locked`.
 
     docker compose exec api ruff check .
     docker compose exec api ruff format --check .
-    docker compose exec api mypy --cache-dir /tmp/mypy-cache
+    docker compose exec api mypy
     docker compose exec api pytest -m "not integration" -o cache_dir=/tmp/pytest-cache
     docker compose --profile test up -d --wait test-db
     docker compose exec api pytest -m integration -o cache_dir=/tmp/pytest-cache
@@ -38,7 +38,7 @@ The development image includes quality tools; production excludes them.
 
 ## Architecture and limitations
 
-See [architecture](docs/architecture.md). No players or game logic yet.
+See [architecture](docs/architecture.md). Players and avatars are supported; game logic is not yet implemented.
 Readiness checks connectivity, not schema compatibility. The baseline
 migration intentionally contains no business tables. Local credentials are
 examples only. No authentication or public deployment is supported.
@@ -46,3 +46,8 @@ Docker builds, CI, static analysis and PostgreSQL integration require target
 validation. License selection is pending.
 
 Coverage can be collected with `docker compose exec -e COVERAGE_FILE=/tmp/.coverage api pytest --cov=rps_arena --cov-report=term-missing -o cache_dir=/tmp/pytest-cache` after starting the test database.
+
+### Players and avatars (0.2.0)
+
+Run `docker compose exec api python -m alembic upgrade head` before using
+player endpoints. See `docs/players-preview.md` for the current contract.
