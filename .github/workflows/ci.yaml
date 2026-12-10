@@ -1,0 +1,33 @@
+name: Backend CI
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: arena
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: arena_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arena -d arena_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://arena:ci_only@localhost:5432/arena_test
+      TEST_DATABASE_URL: postgresql+psycopg://arena:ci_only@localhost:5432/arena_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+      - run: uv python install 3.13.18
+      - run: uv sync --locked
+      - run: uv run python -m ruff check .
+      - run: uv run python -m ruff format --check .
+      - run: uv run python -m mypy
+      - run: uv run python -m alembic upgrade head
+      - run: uv run python -m pytest --cov=rps_arena --cov-report=term-missing
+      - run: docker build -t rps-arena-backend .
