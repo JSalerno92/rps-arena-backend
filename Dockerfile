@@ -9,6 +9,7 @@ COPY alembic.ini ./
 RUN useradd --create-home arena
 
 FROM base AS development
+ENV COVERAGE_FILE=/tmp/.coverage MYPY_CACHE_DIR=/tmp/mypy-cache PYTEST_ADDOPTS="-o cache_dir=/tmp/pytest-cache"
 RUN uv sync --locked
 COPY tests ./tests
 COPY docs ./docs
