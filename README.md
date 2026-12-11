@@ -1,53 +1,57 @@
 # Rock Paper Scissors Arena — Backend
 
-A REST API portfolio project built with Python and FastAPI.
+A Python/FastAPI portfolio REST API for local Rock Paper Scissors games.
+Register players, select avatars, play against a computer or another local
+player, and inspect match history and player statistics. First to two wins
+completes a match; draws are recorded without advancing the score.
 
-## Requirements
+## Quick start
 
-Git, Docker Desktop with Linux containers, and Docker Compose.
-The container uses Python 3.13.18 and uv 0.13.13.
+Requirements: Git, Docker with Linux containers, Docker Compose. The image
+uses Python 3.13.18 and uv 0.13.13 with the committed dependency lock.
 
-## Installation (Windows CMD)
+Windows CMD (copy the environment file only on first installation):
 
     copy .env.example .env
     docker compose up -d --build --wait
     docker compose exec api python -m alembic upgrade head
 
-On Linux/macOS use `cp` instead of `copy`. Preserve an existing `.env`.
-The lockfile is committed; builds use `uv sync --locked`.
+On Linux/macOS use `cp` instead of `copy`. API: http://127.0.0.1:8000/docs.
+PostgreSQL is exposed locally on port 5433. Compose supplies its internal
+connection URL. If changing example database credentials, update that URL
+as well. `CORS_ORIGINS` is a JSON array of allowed frontend origins; defaults
+allow localhost and 127.0.0.1 on port 5173. No credentials are required by the API.
 
-## API
+## Validation
 
-- GET /health: process liveness.
-- GET /ready: database connectivity (200 or 503).
-- Swagger UI: http://127.0.0.1:8000/docs
-- OpenAPI: http://127.0.0.1:8000/openapi.json
+Windows: run `validate.cmd`. It formats source, builds development containers,
+checks migrations, starts an isolated test database, runs static analysis and
+all tests with a 90% coverage gate, exports OpenAPI and builds production.
 
-## Checks
+For manual checks and clean-install verification see [testing](docs/testing.md).
+CI checks the committed OpenAPI contract rather than rewriting it.
 
-    docker compose exec api ruff check .
-    docker compose exec api ruff format --check .
-    docker compose exec api mypy
-    docker compose exec api pytest -m "not integration" -o cache_dir=/tmp/pytest-cache
-    docker compose --profile test up -d --wait test-db
-    docker compose exec api pytest -m integration -o cache_dir=/tmp/pytest-cache
-    docker build --target production -t rps-arena-backend:local .
+## API and frontend
 
-The test database is separate from development data and uses temporary storage.
-The development image includes quality tools; production excludes them.
+- [Frontend integration guide](docs/frontend-integration.md)
+- [Versioned OpenAPI contract](docs/openapi.json)
+- [Players and avatars](docs/players-preview.md)
+- [Matches](docs/matches.md)
+- `/health` checks liveness; `/ready` checks database connectivity.
 
-## Architecture and limitations
+## Architecture and trade-offs
 
-See [architecture](docs/architecture.md). Players and avatars are supported; game logic is not yet implemented.
-Readiness checks connectivity, not schema compatibility. The baseline
-migration intentionally contains no business tables. Local credentials are
-examples only. No authentication or public deployment is supported.
-Docker builds, CI, static analysis and PostgreSQL integration require target
-validation. License selection is pending.
+See [architecture](docs/architecture.md). The modular monolith uses synchronous
+SQLAlchemy, transactional writes, PostgreSQL row locks, persistent idempotency
+keys and a deterministic game engine. Scores derive from persisted rounds.
 
-Coverage can be collected with `docker compose exec -e COVERAGE_FILE=/tmp/.coverage api pytest --cov=rps_arena --cov-report=term-missing -o cache_dir=/tmp/pytest-cache` after starting the test database.
+## Known limitations and future work
 
-### Players and avatars (0.2.0)
-
-Run `docker compose exec api python -m alembic upgrade head` before using
-player endpoints. See `docs/players-preview.md` for the current contract.
+Local demo only: no authentication, authorization, remote multiplayer or
+public deployment hardening. CORS is not authentication. Player PATCH uses
+last-write-wins. Idempotency keys are retained indefinitely. Match lists use
+offset pagination and per-match score queries; statistics aggregate matching
+records in memory. For large histories, consider SQL aggregation and keyset
+pagination. Readiness checks connectivity, not schema compatibility. The
+Starlette/httpx deprecation warning is known. License selection remains with
+the repository owner; no open-source license is granted by this candidate.

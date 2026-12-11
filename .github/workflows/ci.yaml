@@ -29,5 +29,7 @@ jobs:
       - run: uv run python -m ruff format --check .
       - run: uv run python -m mypy
       - run: uv run python -m alembic upgrade head
-      - run: uv run python -m pytest --cov=rps_arena --cov-report=term-missing
-      - run: docker build -t rps-arena-backend .
+      - run: uv run python -m alembic check
+      - run: uv run python -m rps_arena.export_openapi --check
+      - run: uv run python -m pytest --cov=rps_arena --cov-report=term-missing --cov-fail-under=90
+      - run: docker build --target production -t rps-arena-backend .
