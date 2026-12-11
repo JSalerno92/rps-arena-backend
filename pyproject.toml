@@ -1,6 +1,6 @@
 [project]
 name = "rps-arena-backend"
-version = "0.2.0"
+version = "0.5.0"
 description = "A Rock Paper Scissors Arena REST API."
 readme = "README.md"
 authors = [

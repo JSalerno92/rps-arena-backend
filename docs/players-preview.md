@@ -16,6 +16,6 @@ updates are rejected. HTTP and validation errors use application/problem+json.
 Readiness retains its separate JSON status response.
 
 Limitations: no authentication, avatar catalog is curated rather than exhaustive,
-concurrent PATCH requests can overwrite each other, and game logic is not yet
-implemented. The Starlette/httpx deprecation warning remains pending dependency
+concurrent PATCH requests can overwrite each other. Game logic is
+implemented in the matches API. The Starlette/httpx deprecation warning remains pending dependency
 compatibility validation.
